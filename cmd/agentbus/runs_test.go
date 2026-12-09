@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/staysup/agentbus/agents"
 	"github.com/staysup/agentbus/ids"
@@ -67,7 +68,11 @@ func postTurn(t *testing.T, svc *service, tok string, body map[string]any) (int,
 		// pending: a message offered to the session's running turn as a note
 		// (steer), which waits for that turn like a submitted one.
 		waiting := out["state"] == "submitted" || out["state"] == "pending"
-		return code != http.StatusAccepted || !waiting || out["ahead"] != nil
+		done := code != http.StatusAccepted || !waiting || out["ahead"] != nil
+		if !done {
+			time.Sleep(3 * time.Second) // DEMO ONLY: widen the gap between two asks
+		}
+		return done
 	})
 	return code, out, raw
 }
