@@ -313,7 +313,9 @@ func TestServerAndRunner(t *testing.T) {
 	// POST /api/v0/turns on the server runs on the runner too, and answers
 	// with the turn. Its workspace is the folder by reference.
 	sess2 := newSessionOf(t, server, tok, map[string]any{"folder_ref": ref, "machine": connector, "sandbox": false})
+	release := holdFake(t)
 	code, out, raw := postRun(t, server, tok, map[string]any{"session": sess2, "agent": "claude", "prompt": "again"})
+	release()
 	if code != 202 || out["turn"] == "" || out["state"] != "working" {
 		t.Fatalf("POST /api/v0/turns on the server: %d %s", code, raw)
 	}
